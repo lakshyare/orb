@@ -120,6 +120,7 @@ function renderRacks(){
         el.draggable = true;
         el.title = 'Drag right to remove';
         el.onclick = function(e){ e.stopPropagation(); inspectCard(c, 'deck-card-' + i, e); };
+        el.addEventListener('dblclick', function(e){ e.stopPropagation(); removeFromDeckDnD(c.id); });
         el.addEventListener('dragstart', function(e){
             _dndSrc = 'deck';
             e.dataTransfer.setData('text/plain', String(c.id));
@@ -143,6 +144,7 @@ function renderRacks(){
         el.draggable = true;
         el.title = 'Drag left to add to deck';
         el.onclick = function(e){ e.stopPropagation(); inspectCard(c, 'col-card-' + id, e); };
+        el.addEventListener('dblclick', function(e){ e.stopPropagation(); addToDeckDnD(c.id); });
         el.addEventListener('dragstart', function(e){
             _dndSrc = 'col';
             e.dataTransfer.setData('text/plain', String(c.id));
@@ -328,6 +330,16 @@ function executePackOpen(type){
             w.appendChild(el);pa.appendChild(w);
             setTimeout(function(){w.classList.add('fly-out');},80+idx*120);
         });
+        var flipAllBtn=document.createElement('button');
+        flipAllBtn.className='flip-all-btn';
+        flipAllBtn.innerText='⚡ FLIP ALL';
+        flipAllBtn.onclick=function(){
+            document.querySelectorAll('.spawn-wrapper .card-container.flipped').forEach(function(cardEl){
+                cardEl.click();
+            });
+            flipAllBtn.remove();
+        };
+        pa.appendChild(flipAllBtn);
         checkAchievements();setTimeout(initHoloFoil,300);renderRacks();renderGallery();updateHeroFightBtn();
     },type==='legendary'?700:450);
 }
@@ -359,4 +371,44 @@ function initExtendedKeyboard(){
         if(idx===undefined)idx=topRowMap[e.key.toLowerCase()];
         if(idx!==undefined&&idx<hand.length)hand[idx].click();
     });
+}
+
+/* ===== QOL: CLEAR / FILL DECK ===== */
+var _lastClearedDeck = null;
+
+function clearDeck(){
+    if(myDeck.length===0){showShopToast('Deck already empty','info');return;}
+    _lastClearedDeck = myDeck.slice();
+    myDeck=[];
+    saveFullState();
+    renderRacks();
+    updateHeroFightBtn();
+    showUndoToast('Deck cleared','UNDO',undoClearDeck);
+}
+function undoClearDeck(){
+    if(!_lastClearedDeck)return;
+    myDeck=_lastClearedDeck.filter(function(id){return myInventory.includes(id);});
+    _lastClearedDeck=null;
+    saveFullState();
+    renderRacks();
+    updateHeroFightBtn();
+    showShopToast('Deck restored','success');
+}
+
+function fillEmptySlots(){
+    var slotsLeft=9-myDeck.length;
+    if(slotsLeft<=0){showShopToast('Deck already full','info');return;}
+    var owned=[...new Set(myInventory)].filter(function(id){return !myDeck.includes(id);});
+    if(!owned.length){showShopToast('No spare cards to add','error');return;}
+    var scored=owned.map(function(id){
+        var c=allCards.find(function(x){return x.id===id;});
+        return c?{id:id,score:c.hp+c.dmg}:null;
+    }).filter(Boolean);
+    scored.sort(function(a,b){return b.score-a.score;});
+    var added=scored.slice(0,slotsLeft).map(function(s){return s.id;});
+    myDeck=myDeck.concat(added);
+    saveFullState();
+    renderRacks();
+    updateHeroFightBtn();
+    showShopToast('Filled '+added.length+' empty slot'+(added.length===1?'':'s'),'success');
 }

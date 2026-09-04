@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>orb | Leaderboard</title>
+<link rel="icon" type="image/png" href="assets/orb-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f1c40f;--bg:#0e0e14;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:#fff;font-family:'Poppins',sans-serif;min-height:100vh;padding:40px 20px;}
+.lb-wrap{max-width:700px;margin:0 auto;}
+.lb-title{font-family:'Cinzel',serif;text-align:center;font-size:2.4rem;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,#e0b400,#f1c40f,#d4a017);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.lb-sub{text-align:center;color:#888;margin-bottom:30px;font-size:0.9rem;}
+.lb-row{display:flex;align-items:center;gap:16px;padding:14px 18px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:8px;}
+.lb-rank{font-family:'Cinzel',serif;font-weight:900;font-size:1.2rem;width:36px;text-align:center;color:#666;}
+.lb-row:nth-child(1) .lb-rank{color:#ffd700;}
+.lb-row:nth-child(2) .lb-rank{color:#c0c0c0;}
+.lb-row:nth-child(3) .lb-rank{color:#cd7f32;}
+.lb-name{flex:1;font-weight:700;}
+.lb-coins{font-weight:900;color:var(--gold);}
+.lb-loading,.lb-empty{text-align:center;color:#666;padding:40px;}
+.lb-back{display:block;text-align:center;margin-top:30px;color:#888;text-decoration:none;font-size:0.85rem;}
+.lb-back:hover{color:var(--gold);}
+</style>
+</head>
+<body>
+<div class="lb-wrap">
+    <div class="lb-title">orb</div>
+    <div class="lb-sub">GOLD LEADERBOARD</div>
+    <div id="lb-list"><div class="lb-loading">Loading...</div></div>
+    <a class="lb-back" href="index.html">← Back to orb</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+<script>
+(async function(){
+    var list=document.getElementById('lb-list');
+    try{
+        if(typeof supabase==='undefined'){
+            list.innerHTML='<div class="lb-empty">Supabase SDK failed to load. Check your internet connection or CDN block.</div>';
+            return;
+        }
+        var sb=initSupabase();
+        if(!sb){
+            list.innerHTML='<div class="lb-empty">initSupabase() returned null. Check supabase-client.js keys.</div>';
+            return;
+        }
+
+        var result=await sb.from('leaderboard').select('*').order('coins',{ascending:false}).limit(50);
+        console.log('Leaderboard raw result:',result);
+
+        if(result.error){
+            list.innerHTML='<div class="lb-empty">Error: '+result.error.message+'<br><small style="color:#555;">code: '+(result.error.code||'?')+'</small></div>';
+            return;
+        }
+        if(!result.data||!result.data.length){
+            list.innerHTML='<div class="lb-empty">No players on the leaderboard yet.</div>';
+            return;
+        }
+
+        list.innerHTML='';
+        result.data.forEach(function(p,i){
+            var row=document.createElement('div');
+            row.className='lb-row';
+            row.innerHTML='<div class="lb-rank">'+(i+1)+'</div><div class="lb-name">'+(p.name||'PLAYER')+'</div><div class="lb-coins">'+Number(p.coins||0).toLocaleString()+'g</div>';
+            list.appendChild(row);
+        });
+    }catch(err){
+        console.error('Leaderboard crashed:',err);
+        list.innerHTML='<div class="lb-empty">Something broke: '+err.message+'<br><small style="color:#555;">Open browser console (F12) for full details.</small></div>';
+    }
+})();
+</script>
+</body>
+</html>

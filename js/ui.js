@@ -909,6 +909,7 @@ function initCCTilt(){
     });
 }
 function openProfile(){
+    updateAchBellBadge();
     document.getElementById('profile-overlay').style.display='flex';
     ccIsFlipped=false;
     var ccEl=document.getElementById('cc-card');
@@ -1253,6 +1254,7 @@ function renderGallery(){
         var owned=cnt>0;
         var item=document.createElement('div');
         item.className='gallery-item '+(owned?'unlocked':'locked');
+        if(!owned)item.title='Locked — '+card.rarity.toUpperCase()+' '+card.type+' card. Open packs to find it.';
         item.draggable=owned;
 
         var bg=owned?"url('"+card.img+"')":"url('assets/card_back.png')";
@@ -1358,7 +1360,10 @@ function inspectCard(card,elId,event){
             '<div class="imi-name"><strong>'+card.name+'</strong></div>'+
             '<div class="imi-meta">'+card.type+' | '+card.rarity.toLowerCase()+'</div>'+
             '<div class="imi-stats"><span class="imi-hp">HP: '+card.hp+'</span> <span class="imi-dmg">DMG: '+card.dmg+'</span></div>'+
-            '<div class="imi-actions">'+deckBtn+'</div>'+
+            '<div class="imi-actions">'+deckBtn+
+                (owned?'<button class="deck-action-btn imi-copy-btn" onclick="copyCardStats('+card.id+');event.stopPropagation();">📋 STATS</button>':'')+
+                (owned&&myInventory.filter(function(x){return x===card.id;}).length>1?'<button class="deck-action-btn imi-sell-btn" onclick="sellSingleDuplicate('+card.id+');event.stopPropagation();">💰 SELL DUPES</button>':'')+
+            '</div>'+
         '</div>'
     ov.appendChild(infoStrip);
 
@@ -1730,11 +1735,6 @@ function drawAvatarCanvas(){
     ctx.save();
     avatarMouths[avatarConfig.mouth||0].draw(ctx,cx,mouthY);
     ctx.restore();
-
-    try{
-        playerProfile._avatarDataUrl=canvas.toDataURL();
-        _updateAvatarFrames();
-    }catch(e){}
 }
 
 function _updateAvatarFrames(){
@@ -1829,3 +1829,121 @@ function rejectReview(idx){
     openReviewAdmin();
     showShopToast('Review rejected','info');
 }
+
+/* ===== QOL: INSPECT PANEL EXTRAS ===== */
+function copyCardStats(id){
+    var c=allCards.find(function(x){return x.id===id;});
+    if(!c)return;
+    var txt=c.name+' — '+c.type+' / '+c.rarity.toUpperCase()+' — HP:'+c.hp+' DMG:'+c.dmg;
+    navigator.clipboard.writeText(txt).then(function(){
+        showShopToast('Stats copied!','success');
+    }).catch(function(){
+        prompt('Copy stats:',txt);
+    });
+}
+function sellSingleDuplicate(id){
+    var count=myInventory.filter(function(x){return x===id;}).length;
+    if(count<=1){showShopToast('No duplicates of this card','error');return;}
+    var c=allCards.find(function(x){return x.id===id;});
+    if(!c)return;
+    var extras=count-1;
+    var val=getDuplicateValue(c.rarity)*extras;
+    for(var i=0;i<extras;i++){
+        var idx=myInventory.lastIndexOf(id);
+        if(idx>-1)myInventory.splice(idx,1);
+    }
+    addCoins(val);
+    saveFullState();
+    renderGallery();
+    updateSellExtrasVisibility();
+    showShopToast('Sold '+extras+'x '+c.name+' for '+val+'g','success');
+    closeInspection();
+}
+
+/* ===== QOL: RESET FILTERS ===== */
+function resetAllFilters(){
+    filterState.types=[];
+    filterState.rarities=[];
+    filterState.sort='default';
+    buildFilterOverlayPills();
+    showShopToast('Filters reset','info');
+}
+
+/* ===== QOL: COMPACT GALLERY ===== */
+function toggleGalleryDensity(){
+    var grid=document.getElementById('gallery-grid-container');
+    var btn=document.getElementById('density-toggle-btn');
+    if(!grid)return;
+    var on=grid.classList.toggle('compact');
+    try{localStorage.setItem('cards_gallery_compact',on?'1':'0');}catch(e){}
+    if(btn)btn.classList.toggle('active',on);
+}
+function loadGalleryDensity(){
+    var on=localStorage.getItem('cards_gallery_compact')==='1';
+    var grid=document.getElementById('gallery-grid-container');
+    var btn=document.getElementById('density-toggle-btn');
+    if(on&&grid)grid.classList.add('compact');
+    if(on&&btn)btn.classList.add('active');
+}
+
+/* ===== QOL: HOME GREETING ===== */
+function renderGreeting(){
+    var el=document.getElementById('home-greeting');
+    if(!el)return;
+    var h=new Date().getHours();
+    var g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+    var name=(playerProfile&&playerProfile.saved&&playerProfile.name)?playerProfile.name:'';
+    el.innerText=g+(name?', '+name:'')+'!';
+}
+
+/* ===== QOL: COPY PROFILE NUMBER ===== */
+function copyProfileNumber(){
+    navigator.clipboard.writeText(cardNumber).then(function(){
+        showShopToast('Card number copied!','success');
+    }).catch(function(){
+        prompt('Copy card number:',cardNumber);
+    });
+}
+
+/* ===== QOL: ACHIEVEMENT BELL BADGE ===== */
+function updateAchBellBadge(){
+    var badge=document.getElementById('ach-bell-badge');
+    if(!badge)return;
+    var count=0;
+    achievementDefs.forEach(function(a){
+        if(unlockedAchievements[a.id]&&!claimedAchievementRewards[a.id])count++;
+    });
+    if(count>0){badge.innerText=count;badge.style.display='flex';}
+    else badge.style.display='none';
+}
+
+/* ===== QOL: UNDO TOAST ===== */
+function showUndoToast(msg,actionLabel,actionFn){
+    var c=document.getElementById('shop-toast');
+    if(!c){c=document.createElement('div');c.id='shop-toast';document.body.appendChild(c);}
+    c.className='shop-toast shop-toast-success show';
+    c.innerHTML=msg+' <button class="undo-toast-btn" onclick="event.stopPropagation();('+actionFn.name+')();this.parentElement.classList.remove(\'show\');">'+actionLabel+'</button>';
+    setTimeout(function(){c.classList.remove('show');},5000);
+}
+
+/* ===== QOL: "/" FOCUSES GALLERY SEARCH ===== */
+document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='/'){
+        var gallerySection=document.getElementById('gallery');
+        if(gallerySection&&gallerySection.classList.contains('active-section')){
+            e.preventDefault();
+            var search=document.getElementById('gallery-search');
+            if(search)search.focus();
+        }
+    }
+});
+
+/* ===== QOL: G/H QUICK NAV ===== */
+document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(battleState&&battleState.active)return;
+    var k=e.key.toLowerCase();
+    if(k==='g'){navTo('gallery',document.querySelectorAll('.nav-btn')[1]);}
+    else if(k==='h'){navTo('home',document.querySelectorAll('.nav-btn')[0]);}
+});

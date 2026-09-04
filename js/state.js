@@ -203,7 +203,12 @@ function renameDeckPreset(slot,name){
 }
 function updateDeckCounter(){
     var el=document.getElementById('deck-counter');
-    if(el) el.innerText=myDeck.length+' / 9';
+    if(!el)return;
+    el.innerText=myDeck.length+' / 9';
+    el.classList.remove('dc-empty','dc-partial','dc-full');
+    if(myDeck.length===0)el.classList.add('dc-empty');
+    else if(myDeck.length<9)el.classList.add('dc-partial');
+    else el.classList.add('dc-full');
 }
 
 function renderDeckPresetButtons(){

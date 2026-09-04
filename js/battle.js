@@ -1056,3 +1056,16 @@ function replayBattle(){
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
 }
+
+/* ===== QOL: RETRY BATTLE ===== */
+var _lastBattleDeck=null, _lastBattleMode=null;
+
+function retryLastBattle(){
+    if(!_lastBattleDeck||!_lastBattleDeck.length){
+        showShopToast('No previous battle to retry','error');
+        return;
+    }
+    var valid=_lastBattleDeck.filter(function(id){return myInventory.includes(id);});
+    if(!valid.length){showShopToast('Cards from that battle are gone','error');return;}
+    launchBattle(valid,false,false);
+}

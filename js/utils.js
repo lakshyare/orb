@@ -79,8 +79,8 @@ function updateSellExtrasVisibility(){var b=document.getElementById('gallery-sel
 
 /* Coins */
 function animateCoins(t){coinAnimTarget=t;if(!coinAnimating){coinAnimating=true;tickCoin();}}
-function tickCoin(){if(Math.abs(coinAnimCurrent-coinAnimTarget)<1){coinAnimCurrent=coinAnimTarget;document.getElementById('coin-display').innerText=coinAnimTarget;coinAnimating=false;return;}var d=coinAnimTarget-coinAnimCurrent;coinAnimCurrent+=Math.ceil(Math.abs(d)/12)*Math.sign(d);document.getElementById('coin-display').innerText=Math.round(coinAnimCurrent);requestAnimationFrame(tickCoin);}
-function addCoins(a){coins+=a;animateCoins(coins);}
+function tickCoin(){if(Math.abs(coinAnimCurrent-coinAnimTarget)<1){coinAnimCurrent=coinAnimTarget;document.getElementById('coin-display').innerText=coinAnimTarget;coinAnimating=false;return;}var d=coinAnimTarget-coinAnimCurrent;coinAnimCurrent+=Math.ceil(Math.abs(d)/12)*Math.sign(d);document.getElementById('coin-display').innerText=Math.round(coinAnimCurrent).toLocaleString();requestAnimationFrame(tickCoin);}
+function addCoins(a){coins+=a;animateCoins(coins);if(typeof syncLeaderboard==='function')syncLeaderboard();}
 function spendCoins(a){coins-=a;animateCoins(coins);}
 
 /* XP + Levels */
@@ -107,7 +107,7 @@ function spawnDamagePop(x,y,text,type){var p=document.createElement('div');p.cla
 function triggerScreenShake(){document.getElementById('battle-arena').classList.add('screen-shake');setTimeout(function(){document.getElementById('battle-arena').classList.remove('screen-shake');},400);}
 
 /* Achievements */
-function checkAchievements(){achievementDefs.forEach(function(a){if(!unlockedAchievements[a.id]&&a.check())unlockAchievement(a.id);});}
+function checkAchievements(){achievementDefs.forEach(function(a){if(!unlockedAchievements[a.id]&&a.check())unlockAchievement(a.id);});if(typeof updateAchBellBadge==='function')updateAchBellBadge();}
 function unlockAchievement(id){if(unlockedAchievements[id])return;unlockedAchievements[id]=true;var a=achievementDefs.find(function(x){return x.id===id;});if(a)showAchievementToast(a);createExplosion(160,120,'accent');}
 function showAchievementToast(a){var c=document.getElementById('achievement-container');var t=document.createElement('div');t.className='achievement-toast';t.innerHTML='<div class="achieve-icon">'+a.icon+'</div><div class="achieve-info"><div class="achieve-label">Achievement Unlocked!</div><div class="achieve-name">'+a.name+'</div><div class="achieve-desc">'+a.desc+'</div></div>';c.appendChild(t);setTimeout(function(){t.classList.add('leaving');setTimeout(function(){if(t.parentNode)t.remove();},400);},4500);}
 function getAchievementRewardText(r){var p=[];if(r.gold)p.push('+'+r.gold+' Gold');if(r.xp)p.push('+'+r.xp+' XP');return p.join(' • ');}
@@ -115,7 +115,8 @@ function claimAchievementReward(id){var a=achievementDefs.find(function(x){retur
 document.getElementById('achievement-claim-body').innerHTML='<div style="font-size:1.2rem;font-weight:900;color:var(--brand-gold);margin-bottom:10px;">'+a.name+'</div><div>'+getAchievementRewardText(a.reward)+'</div>';document.getElementById('achievement-claim-overlay').style.display='flex';renderAchievePanel();renderHomeProgress();renderCCStamps();}
 function toggleAchievePanel(){var p=document.getElementById('achieve-panel');p.classList.toggle('open');if(p.classList.contains('open'))renderAchievePanel();}
 function renderAchievePanel(){var b=document.getElementById('ap-body');b.innerHTML='';['Collection','Battle','Loyalty'].forEach(function(cat){var s=document.createElement('div');s.className='ap-category';s.innerHTML='<div class="ap-category-title">'+cat+'</div>';achievementDefs.filter(function(a){return a.cat===cat;}).forEach(function(a){var u=!!unlockedAchievements[a.id],cl=!!claimedAchievementRewards[a.id],pr=a.progress?a.progress():{current:u?1:0,max:1},pc=Math.round((pr.current/pr.max)*100);var cb='';if(u)cb='<button class="ap-claim-btn '+(cl?'claimed':'')+'" '+(cl?'disabled':'')+' onclick="claimAchievementReward(\''+a.id+'\')">'+(cl?'CLAIMED':'CLAIM '+getAchievementRewardText(a.reward))+'</button>';var d=document.createElement('div');d.className='ap-item '+(u?'unlocked':'locked');d.innerHTML='<div style="font-size:1.8rem;min-width:40px;text-align:center;">'+a.icon+'</div><div style="flex:1;"><div style="font-weight:900;color:'+(u?'white':'#bbb')+';">'+a.name+'</div><div style="font-size:0.8rem;color:#888;">'+a.desc+'</div><div class="ap-progress-wrap"><div class="ap-progress-bar"><div class="ap-progress-fill" style="width:'+pc+'%"></div></div><div class="ap-progress-text">'+pr.current+'/'+pr.max+'</div></div>'+cb+'</div>';s.appendChild(d);});b.appendChild(s);});}
-function renderCCStamps(){var a=document.getElementById('cc-stamps-area');var c=Object.keys(unlockedAchievements).filter(function(k){return unlockedAchievements[k];}).length;a.innerHTML='<div class="cc-ach-summary">Achievements: '+c+'/'+achievementDefs.length+'</div>';}
+function renderCCStamps(){var a=document.getElementById('cc-stamps-area');var c=Object.keys(unlockedAchievements).filter(function(k){return unlockedAchievements[k];}).length;a.innerHTML='<div class="cc-ach-summary">Achievements: '+c+'/'+achievementDefs.length+'</div>';
+if(typeof updateAchBellBadge==='function')updateAchBellBadge();}
 
 /* Objectives */
 function ensureObjectiveReset(){var today=getTodayStr(),week=getWeekKey();if(objectiveSystem.dailyDate!==today){objectiveSystem.dailyDate=today;objectiveSystem.dailyList=getRandomItems(dailyObjectiveTemplates,3).map(function(x){x.progress=0;x.completed=false;return x;});objectiveSystem.claimedDaily=[];saveObjectives();}if(objectiveSystem.weeklyKey!==week){objectiveSystem.weeklyKey=week;objectiveSystem.weekly=cloneObj(weeklyObjectiveTemplates[Math.floor(Math.random()*weeklyObjectiveTemplates.length)]);objectiveSystem.weekly.progress=0;objectiveSystem.weekly.completed=false;objectiveSystem.claimedWeekly=false;saveObjectives();}}

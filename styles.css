@@ -1349,7 +1349,7 @@ body.hero-frosted .hc-btn-fight.locked { background:rgba(150,150,160,0.20); }
 /* ===== CARDS ===== */
 .card-container { width:160px; height:240px; position:relative; transform-style:preserve-3d; transition:transform 0.6s; cursor:pointer; will-change:transform; }
 .card-container.flipped { transform:rotateY(180deg); }
-.card-face { position:absolute; width:100%; height:100%; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; background-size:cover !important; background-position:center !important; border:2px solid #333; overflow:hidden; transform:translateZ(0); }
+.card-face { position:absolute; width:100%; height:100%; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; background-size:cover !important; background-position:center !important; border:2px solid #333; overflow:hidden; transform:translateZ(0) scale(1.001); }
 .card-front { z-index:2; }
 .card-back { transform:rotateY(180deg); background-image:url('assets/card_back.png'); background-color:#222; }
 .legendary { border-color:#ffd700; box-shadow:0 0 15px #ffd700; }
@@ -3596,6 +3596,19 @@ body.pika-mode .fake-shop-btn{
     animation:none !important;
 }
 
+body.pika-mode .shop-title{
+    color:#FF0000 !important;
+    text-shadow:none !important;
+}
+body.pika-mode .shop-subtitle{ color:#111 !important; opacity:1 !important; }
+body.pika-mode .shop-message{ color:#FF0000 !important; }
+body.pika-mode .fake-shop-btn{
+    background:#FF0000 !important;
+    color:#fff !important;
+    border:3px solid #111 !important;
+    box-shadow:4px 4px 0 #111 !important;
+    animation:none !important;
+}
 
 .mp-mode-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
 .mp-mode-pill{
@@ -3660,3 +3673,51 @@ body.pika-mode .fake-shop-btn{
 .bl-tip{color:var(--text-secondary);font-size:1.1rem;font-style:italic;min-height:50px;}
 @keyframes pulseTitle{from{text-shadow:0 0 10px rgba(212,160,23,0.3);}to{text-shadow:0 0 30px rgba(212,160,23,0.8);}}
 @keyframes spin{to{transform:rotate(360deg);}}
+
+/* ===== QOL: DECK ACTION ROW ===== */
+.deck-qol-row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:0 6px 8px;}
+.deck-qol-btn{background:rgba(255,255,255,0.06);border:1px solid var(--border-secondary);color:var(--text-secondary);font-size:0.58rem;font-weight:900;padding:5px 6px;border-radius:6px;cursor:pointer;letter-spacing:0.5px;transition:all 0.15s;}
+.deck-qol-btn:hover{background:var(--brand-gold);color:#111;border-color:var(--brand-gold);}
+
+/* ===== QOL: DECK COMPLETENESS DOT ===== */
+.deck-counter{position:relative;}
+.deck-counter.dc-empty::before{content:'●';color:#e74c3c;margin-right:5px;}
+.deck-counter.dc-partial::before{content:'●';color:#f1c40f;margin-right:5px;}
+.deck-counter.dc-full::before{content:'●';color:#2ecc71;margin-right:5px;}
+
+/* ===== QOL: ACHIEVEMENT BELL ===== */
+.ach-bell-btn{position:relative;background:transparent;border:2px solid var(--border-primary);color:var(--text-secondary);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;}
+.ach-bell-btn:hover{border-color:var(--brand-gold);color:var(--brand-gold);}
+.ach-bell-badge{position:absolute;top:-4px;right:-4px;background:#e74c3c;color:#fff;font-size:0.62rem;font-weight:900;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-tertiary);}
+
+/* ===== QOL: FILTER RESET ===== */
+.filter-reset-btn{width:100%;padding:10px;background:transparent;border:1px solid #e74c3c;color:#e74c3c;border-radius:10px;font-weight:900;font-size:0.85rem;cursor:pointer;margin-top:10px;letter-spacing:1px;text-transform:uppercase;}
+.filter-reset-btn:hover{background:rgba(231,76,60,0.1);}
+
+/* ===== QOL: COMPACT GALLERY ===== */
+.gallery-grid.compact{gap:8px;}
+.gallery-grid.compact .gallery-item{width:96px;}
+.gallery-grid.compact .gallery-name{font-size:0.65rem;margin-top:4px;}
+#density-toggle-btn.active{border-color:var(--brand-gold);color:var(--brand-gold);}
+
+/* ===== QOL: SCROLL TO TOP ===== */
+.gallery-top-btn{position:fixed;bottom:30px;right:30px;background:var(--brand-main-gradient);color:#111;border:none;padding:10px 18px;border-radius:999px;font-weight:900;font-size:0.78rem;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.4);z-index:500;display:none;}
+#gallery.active-section .gallery-top-btn{display:block;}
+
+/* ===== QOL: HOME GREETING ===== */
+.home-greeting{text-align:center;font-family:'Cinzel',serif;font-size:1.1rem;color:var(--brand-gold);letter-spacing:1px;margin-bottom:8px;}
+
+/* ===== QOL: COPY PROFILE NUMBER ===== */
+.cc-copy-num-btn{position:absolute;bottom:52px;left:170px;background:transparent;border:none;color:#666;cursor:pointer;font-size:0.85rem;}
+.cc-copy-num-btn:hover{color:var(--brand-gold);}
+
+/* ===== QOL: FLIP ALL BUTTON ===== */
+.flip-all-btn{position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);background:var(--brand-main-gradient);color:#111;border:none;padding:10px 24px;border-radius:10px;font-weight:900;cursor:pointer;font-size:0.85rem;letter-spacing:1px;}
+
+/* ===== QOL: UNDO TOAST BUTTON ===== */
+.undo-toast-btn{background:rgba(255,255,255,0.15);border:none;color:#fff;padding:4px 10px;border-radius:6px;font-weight:900;font-size:0.72rem;cursor:pointer;margin-left:8px;}
+.undo-toast-btn:hover{background:rgba(255,255,255,0.3);}
+
+/* ===== QOL: IMI EXTRA BUTTONS ===== */
+.imi-copy-btn,.imi-sell-btn{background:transparent;border:1px solid var(--border-secondary);color:var(--text-secondary);font-size:0.68rem;padding:6px 10px;}
+.imi-sell-btn{border-color:#27ae60;color:#27ae60;}

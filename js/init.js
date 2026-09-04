@@ -10,6 +10,7 @@ function scrollToHero(){
 var validPages=['home','gallery','shop','news','game'];
 
 function navTo(pid,btn){
+    if(pid==='home'&&typeof renderGreeting==='function')renderGreeting();
     if(packBuffer.length>0){
         packBuffer=[];packPendingCards=[];
         document.getElementById('pack-area').innerHTML='';
@@ -276,7 +277,7 @@ document.addEventListener('keydown',function(e){
     loadCards().then(function(){
         ensureObjectiveReset();
         updateLoginVisitStreak();
-        document.getElementById('coin-display').innerText=coins;
+        document.getElementById('coin-display').innerText=coins.toLocaleString();
 
         renderReviews();
         initCCTilt();
@@ -299,8 +300,12 @@ document.addEventListener('keydown',function(e){
         loadPerformanceMode();
         loadHighContrast();
         loadStyle();
+        loadGalleryDensity();
+        renderGreeting();
+        updateAchBellBadge();
         initShopRecycle();
         initExtendedKeyboard();
+        if(typeof syncLeaderboard==='function')syncLeaderboard();
         if(typeof initDeckPresetToggle==='function')initDeckPresetToggle();
         if(typeof startIntroTutorial==='function')startIntroTutorial(false);
 
@@ -325,6 +330,10 @@ document.addEventListener('keydown',function(e){
             if(e.shiftKey && e.ctrlKey && (e.key==='r'||e.key==='R')){
             e.preventDefault();
             openReviewAdmin();
+        }
+            if(e.shiftKey && e.ctrlKey && (e.key==='b'||e.key==='B')){
+            e.preventDefault();
+            window.open('leaderboard.html','_blank');
         }
         if(e.shiftKey && e.key==='L'){
             e.preventDefault();

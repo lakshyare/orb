@@ -635,7 +635,7 @@ async function _mpAutoAction(){
     }
 }
 
-/* ════════════════════════════════════════
+/* ═══════════════════════════════════════
    CLEANUP
 ════════════════════════════════════════ */
 function mpCleanup(){
@@ -643,4 +643,15 @@ function mpCleanup(){
     if(mpState.channel){try{mpState.channel.unsubscribe();}catch(e){}}
     mpState={active:false,role:null,roomCode:null,channel:null,settings:{},timerInterval:null};
     var cd=document.getElementById('mp-countdown'); if(cd)cd.remove();
+}
+
+/* ═════ GLOBAL LEADERBOARD ═════ */
+async function syncLeaderboard(){
+    var sb=mpSB(); if(!sb) return;
+    await sb.from('leaderboard').upsert({
+        uid:mpGetId(),
+        name:mpGetName(),
+        coins:coins,
+        updated_at:new Date().toISOString()
+    });
 }

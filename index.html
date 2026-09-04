@@ -226,6 +226,7 @@
         <div class="filter-section"><h3>Types</h3><div class="filter-pill-row" id="fo-types"></div></div>
         <div class="filter-section"><h3>Rarity</h3><div class="filter-pill-row" id="fo-rarity"></div></div>
         <div class="filter-section"><h3>Sort</h3><div class="filter-pill-row" id="fo-sort"></div></div>
+        <button class="filter-reset-btn" onclick="resetAllFilters()">RESET ALL</button>
         <button class="filter-apply-btn" onclick="applyFilters()">APPLY FILTERS</button>
     </div>
 </div>
@@ -319,7 +320,8 @@
     </div>
 </div>
         <div class="settings-row"><span class="settings-row-label">Sound</span><div class="theme-toggle"><span class="theme-opt active" id="sound-on" onclick="setSound(true)">On</span><span class="theme-opt" id="sound-off" onclick="setSound(false)">Off</span></div></div>
-        <div class="settings-section"><h3>Cloud Save</h3><p style="color:var(--text-muted);font-size:0.8rem;margin:0 0 10px;">Transfer progress between devices</p><button class="cloud-btn" onclick="exportSave()">Export Code</button><button class="cloud-btn" onclick="promptImport()">Import Code</button><textarea class="cloud-textarea" id="cloud-code-area" placeholder="Your save code appears here..." readonly></textarea><div class="cloud-status" id="cloud-status"></div></div>
+        <div class="settings-section"><h3>Cloud Save</h3><p style="color:var(--text-muted);font-size:0.8rem;margin:0 0 10px;">Transfer progress between devices</p><button class="cloud-btn" onclick="exportSave()">Export Code</button><button class="cloud-btn" onclick="promptImport()">Import Code</button><textarea class="cloud-textarea" id="cloud-code-area" placeholder="Your save code appears here..." readonly></textarea><div class="cloud-status" id="cloud-status"></div><div class="settings-section"><h3>Accessibility</h3><button class="cloud-btn" onclick="toggleHighContrast()">Toggle High Contrast</button></div>
+<div class="settings-section"><h3>Performance</h3><button class="cloud-btn" onclick="setPerformanceMode('low')">Low</button><button class="cloud-btn" onclick="setPerformanceMode('normal')">Normal</button><button class="cloud-btn" onclick="setPerformanceMode('ultra')">Ultra</button></div></div>
         <div class="settings-section"><h3>Tutorial</h3><button class="cloud-btn" onclick="replayTutorial()">Restart Tutorial</button></div>
         <div class="settings-section"><h3>Delete Progress</h3><p style="color:var(--text-muted);font-size:0.8rem;margin:0 0 10px;">For testing purposes only</p><button class="cloud-btn" style="border-color:#e74c3c;color:#e74c3c;" onclick="confirmDeleteProgress()">Delete All Progress</button></div>
     </div>
@@ -776,6 +778,7 @@
             <div class="gallery-search-wrap"><input type="text" class="gallery-search-input" id="gallery-search" placeholder="Search cards..." oninput="renderGallery()"></div>
             <div class="filter-pill-group"><div class="filter-pill active" onclick="setOwnedFilter('all',this)">ALL</div><div class="filter-pill" onclick="setOwnedFilter('owned',this)">COLLECTED</div><div class="filter-pill" onclick="setOwnedFilter('unowned',this)">MISSING</div></div>
             <button class="more-filters-btn" onclick="openFilterOverlay()">⚙️ Filters</button>
+            <button class="more-filters-btn" id="density-toggle-btn" onclick="toggleGalleryDensity()">▦ Compact</button>
             <button id="gallery-sell-btn" class="sell-btn" onclick="sellDuplicates()">SELL EXTRAS</button>
         </div>
         <div id="gallery-grid-container" class="gallery-grid"></div>
@@ -843,7 +846,7 @@
     <!-- ===== GAME ===== -->
     <section id="game" class="page-section">
         <div id="game-table">
-            <div id="plank-left" class="side-plank"><div class="ui-label deck-toggle-label" id="deck-toggle-label" onclick="toggleDeckPresetBar()">My Deck</div><div class="deck-counter" id="deck-counter">0 / 9</div><div class="deck-preset-bar collapsed" id="deck-preset-bar"><button class="deck-preset-btn active" onclick="switchDeckPreset('A')">A [X]</button><button class="deck-preset-btn" onclick="switchDeckPreset('B')">B [Y]</button><button class="deck-preset-btn" onclick="switchDeckPreset('C')">C [Z]</button></div><div id="deck-rack-content"></div></div>
+            <div id="plank-left" class="side-plank"><div class="ui-label deck-toggle-label" id="deck-toggle-label" onclick="toggleDeckPresetBar()">My Deck</div><div class="deck-counter" id="deck-counter">0 / 9</div><div class="deck-qol-row"><button class="deck-qol-btn" onclick="clearDeck()" title="Clear Deck">🗑 CLEAR</button><button class="deck-qol-btn" onclick="applyRecommendedDeck()" title="Auto-fill best 9">⚡ AUTO</button><button class="deck-qol-btn" onclick="fillEmptySlots()" title="Fill empty slots only">➕ FILL</button><button class="deck-qol-btn" onclick="exportDeckCode()" title="Copy deck code">📋 EXPORT</button><button class="deck-qol-btn" onclick="importDeckCode()" title="Paste deck code">📥 IMPORT</button></div><div class="deck-preset-bar collapsed" id="deck-preset-bar"><button class="deck-preset-btn active" onclick="switchDeckPreset('A')">A [X]</button><button class="deck-preset-btn" onclick="switchDeckPreset('B')">B [Y]</button><button class="deck-preset-btn" onclick="switchDeckPreset('C')">C [Z]</button></div><div id="deck-rack-content"></div></div>
             <div class="board-center" id="board-center">
                 <div class="arena-ambient"></div>
                 <button class="mobile-deck-btn" onclick="openMobileDrawer()">📋 DECK</button>
