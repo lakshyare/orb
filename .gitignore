@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# System files
+.DS_Store
+*.log
+
+# Build outputs (if any)
+dist/
+build/
+.vercel/

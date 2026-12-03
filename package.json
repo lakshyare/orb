@@ -1,0 +1,26 @@
+{
+  "name": "orb",
+  "version": "1.0.0",
+  "description": "Orb - Collect, battle, and conquer in the ultimate trading card game",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'No build step required for static site'",
+    "lint": "echo 'No linter configured'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lakshyare/orb.git"
+  },
+  "keywords": [
+    "trading-card-game",
+    "game",
+    "html",
+    "javascript"
+  ],
+  "author": "lakshyare",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/speed-insights": "^1.0.14"
+  }
+}
